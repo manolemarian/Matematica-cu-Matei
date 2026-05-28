@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Matematica"/>
+<title>Matematica cu Matei</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4ff;--surface:#fff;--primary:#6366f1;--primary-d:#4f46e5;
+  --success:#10b981;--error:#ef4444;--warning:#f59e0b;--hint:#f97316;
+  --text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+  --radius:16px;--shadow:0 2px 12px rgba(0,0,0,.08);--shadow-lg:0 8px 32px rgba(0,0,0,.14);
+  font-size:18px;
+}
+html,body,#root{height:100%;overflow:hidden;
+  font-family:-apple-system,'SF Pro Rounded','Helvetica Neue',Arial,sans-serif;
+  background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:0 auto}
+.screen{flex:1;overflow-y:auto;padding:max(env(safe-area-inset-top),20px) 20px 24px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
+  background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow);z-index:10;flex-shrink:0}
+.header h1{font-size:1.3rem;font-weight:800;color:var(--primary)}
+.lang-btn{background:var(--bg);border:2px solid var(--border);border-radius:24px;padding:6px 16px;
+  font-size:.9rem;font-weight:700;cursor:pointer;color:var(--text);transition:all .15s}
+.lang-btn:active{transform:scale(.96)}
+.tab-bar{display:flex;background:var(--surface);border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom,0);flex-shrink:0}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:10px 0;border:none;background:transparent;cursor:pointer;
+  color:var(--muted);font-size:.7rem;font-weight:600;transition:color .15s}
+.tab-icon{font-size:1.6rem}
+.tab-btn.active{color:var(--primary)}
+/* HOME */
+.home-title{font-size:1.6rem;font-weight:800;margin-bottom:8px}
+.home-subtitle{color:var(--muted);margin-bottom:24px;font-size:.95rem}
+.level-section{margin-bottom:28px}
+.level-title{font-size:1rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.level-badge{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--primary);
+  color:#fff;align-items:center;justify-content:center;font-size:.85rem;font-weight:800}
+.level-badge.l2{background:#8b5cf6}.level-badge.l3{background:#ec4899}
+.test-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.test-card-wrap{position:relative;display:flex}
+.test-card{flex:1;min-width:0;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);
+  padding:16px;cursor:pointer;transition:all .18s;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:6px;-webkit-user-select:none;text-align:left}
+.test-card:active{transform:scale(.97);box-shadow:none}
+.card-reset{position:absolute;top:7px;right:7px;width:30px;height:30px;border-radius:9px;border:1.5px solid var(--border);
+  background:var(--bg);color:var(--muted);font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  padding:0;line-height:1;z-index:2;transition:all .15s;box-shadow:var(--shadow)}
+.card-reset:active{transform:scale(.86) rotate(-90deg)}
+.card-reset:hover{color:var(--primary);border-color:var(--primary)}
+.test-card.completed{border-color:var(--success)}.test-card.in_progress{border-color:var(--warning)}
+.test-card-num{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase}
+.test-card-score{font-size:1.5rem;font-weight:900}
+.test-card-score.perfect{color:var(--success)}
+.test-card-status{font-size:.75rem;font-weight:600}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.status-dot.completed{background:var(--success)}.status-dot.in_progress{background:var(--warning)}.status-dot.not_started{background:var(--border)}
+/* TEST */
+.test-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back-btn{background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:8px 14px;
+  cursor:pointer;font-size:1rem;display:flex;align-items:center;gap:6px;font-weight:700;
+  color:var(--text);transition:all .15s;white-space:nowrap}
+.back-btn:active{transform:scale(.96)}
+.icon-btn{background:var(--bg);border:2px solid var(--border);border-radius:12px;width:44px;height:44px;flex-shrink:0;
+  cursor:pointer;font-size:1.25rem;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .15s}
+.icon-btn:active{transform:scale(.9) rotate(-90deg)}
+.progress-bar-wrap{flex:1;background:var(--border);border-radius:8px;height:10px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),#818cf8);border-radius:8px;transition:width .4s ease}
+.q-counter{font-size:.9rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.question-card{background:var(--surface);border-radius:20px;padding:28px 24px;box-shadow:var(--shadow-lg);margin-bottom:16px}
+.q-category-tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:20px;
+  padding:4px 12px;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:16px}
+.q-text{font-size:1.2rem;line-height:1.6;font-weight:600;color:var(--text);margin-bottom:24px}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option-btn{background:var(--bg);border:2.5px solid var(--border);border-radius:var(--radius);
+  padding:18px 12px;cursor:pointer;font-size:1.2rem;font-weight:800;text-align:center;
+  transition:all .18s;color:var(--text);min-height:72px;display:flex;align-items:center;
+  justify-content:center;-webkit-user-select:none}
+.option-btn:active:not(:disabled){transform:scale(.96)}
+.option-btn:disabled{cursor:default}
+.option-btn.sel-ok{background:#d1fae5;border-color:var(--success);color:#065f46}
+.option-btn.sel-bad{background:#fee2e2;border-color:var(--error);color:#991b1b}
+.option-btn.rev-ok{background:#fef3c7;border-color:var(--warning);color:#92400e}
+.option-btn.dimmed{opacity:.4}
+.numeric-input-area{display:flex;flex-direction:column;align-items:center;gap:16px}
+.numeric-display{background:var(--bg);border:2.5px solid var(--border);border-radius:var(--radius);
+  padding:16px 24px;font-size:2rem;font-weight:900;min-width:180px;text-align:center;
+  color:var(--text);letter-spacing:2px;min-height:72px;display:flex;align-items:center;justify-content:center}
+.numeric-display.ok{background:#d1fae5;border-color:var(--success);color:#065f46}
+.numeric-display.bad{background:#fee2e2;border-color:var(--error);color:#991b1b}
+.numeric-display.rev{background:#fef3c7;border-color:var(--warning);color:#92400e}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:320px}
+.numpad-btn{background:var(--surface);border:2px solid var(--border);border-radius:14px;
+  padding:18px 0;font-size:1.4rem;font-weight:800;cursor:pointer;transition:all .12s;
+  color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.06);-webkit-user-select:none}
+.numpad-btn:active{transform:scale(.93);box-shadow:none}
+.numpad-btn.del{color:var(--error)}
+.numpad-btn:disabled{opacity:.4;cursor:default}
+.submit-btn{width:100%;max-width:320px;padding:18px;background:var(--primary);color:#fff;border:none;
+  border-radius:var(--radius);font-size:1.1rem;font-weight:800;cursor:pointer;transition:all .15s;
+  box-shadow:0 4px 12px rgba(99,102,241,.35)}
+.submit-btn:active{transform:scale(.97)}.submit-btn:disabled{opacity:.5;cursor:default}
+.hint-area{background:var(--surface);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.hint-btn{width:100%;padding:16px;background:#fff7ed;border:2px solid #fed7aa;border-radius:var(--radius);
+  color:#c2410c;font-size:1rem;font-weight:700;cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.hint-btn:active{transform:scale(.97)}
+.reveal-btn{width:100%;padding:16px;background:#fef9c3;border:2px solid #fde047;border-radius:var(--radius);
+  color:#854d0e;font-size:1rem;font-weight:700;cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.reveal-btn:active{transform:scale(.97)}
+.hint-text{background:#fff7ed;border-left:4px solid var(--hint);border-radius:0 12px 12px 0;
+  padding:14px 16px;font-size:1rem;color:#7c2d12;line-height:1.6;margin-bottom:12px;font-weight:500}
+.feedback{display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:var(--radius);
+  font-size:1.05rem;font-weight:700;margin-bottom:16px}
+.feedback-icon{font-size:1.5rem}
+.next-btn{width:100%;padding:18px;background:var(--success);color:#fff;border:none;border-radius:var(--radius);
+  font-size:1.1rem;font-weight:800;cursor:pointer;transition:all .15s;
+  box-shadow:0 4px 12px rgba(16,185,129,.35);display:flex;align-items:center;justify-content:center;gap:8px}
+.next-btn:active{transform:scale(.97)}
+/* RESULTS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:100}
+.sheet{background:var(--surface);border-radius:28px 28px 0 0;padding:32px 24px 40px;width:100%;
+  max-width:900px;margin:0 auto;animation:slideUp .35s cubic-bezier(.32,.72,0,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.results-emoji{font-size:4rem;text-align:center;display:block;margin-bottom:12px}
+.results-title{font-size:1.8rem;font-weight:900;text-align:center;margin-bottom:8px}
+.results-score{font-size:3.5rem;font-weight:900;text-align:center;color:var(--primary);margin-bottom:4px}
+.results-sub{text-align:center;color:var(--muted);margin-bottom:24px;font-size:.95rem}
+.results-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:28px}
+.r-stat{background:var(--bg);border-radius:16px;padding:16px 8px;text-align:center}
+.r-stat-val{font-size:1.8rem;font-weight:900}
+.r-stat-val.g{color:var(--success)}.r-stat-val.r{color:var(--error)}.r-stat-val.o{color:var(--warning)}
+.r-stat-label{font-size:.75rem;font-weight:600;color:var(--muted);margin-top:4px}
+.results-note{background:#fef3c7;border-radius:12px;padding:12px 16px;font-size:.9rem;color:#92400e;margin-bottom:24px}
+.results-home-btn{width:100%;padding:20px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius);
+  font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(99,102,241,.4)}
+.results-home-btn:active{transform:scale(.97)}
+.results-restart-btn{width:100%;padding:18px;background:var(--bg);color:var(--primary);border:2px solid var(--primary);
+  border-radius:var(--radius);font-size:1.05rem;font-weight:800;cursor:pointer;margin-bottom:12px}
+.results-restart-btn:active{transform:scale(.97)}
+/* STATS */
+.stats-title{font-size:1.6rem;font-weight:800;margin-bottom:20px}
+.stats-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--surface);border-radius:var(--radius);padding:20px 12px;text-align:center;box-shadow:var(--shadow)}
+.stat-card-val{font-size:2.2rem;font-weight:900;color:var(--primary);line-height:1;margin-bottom:6px}
+.stat-card-label{font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.s-section{font-size:1rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:24px 0 12px}
+.cat-row{background:var(--surface);border-radius:14px;padding:14px 16px;margin-bottom:8px;
+  display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.cat-icon{font-size:1.5rem}.cat-name{font-weight:700;flex:1;font-size:1rem}.cat-score{font-size:.95rem;font-weight:700;color:var(--muted)}
+.cat-bar-bg{flex:2;background:var(--border);border-radius:6px;height:8px;overflow:hidden}
+.cat-bar-fill{height:100%;border-radius:6px;background:var(--primary);transition:width .5s ease}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:4rem;display:block;margin-bottom:16px}
+.hint-extra{display:flex;gap:12px;margin-bottom:24px}
+.hint-extra-card{flex:1;border-radius:14px;padding:12px 16px;text-align:center}
+@media(min-width:768px){:root{font-size:20px}.test-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.option-btn{padding:22px 16px;font-size:1.3rem}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script>
+'use strict';
+const h = React.createElement;
+const {useState,useEffect,useCallback,useRef} = React;
+
+// ─── PRNG ────────────────────────────────────────────────────────────────────
+function PRNG(seed){this.s=(Math.abs(seed)>>>0)||1}
+PRNG.prototype.next=function(){
+  this.s=Math.imul(this.s^(this.s>>>16),0x45d9f3b);
+  this.s=Math.imul(this.s^(this.s>>>16),0x45d9f3b);
+  this.s^=(this.s>>>16);return(this.s>>>0)/0x100000000};
+PRNG.prototype.int=function(a,b){return a+Math.floor(this.next()*(b-a+1))};
+PRNG.prototype.pick=function(arr){return arr[Math.floor(this.next()*arr.length)]};
+
+function hash(a,b){return((a*31337+b*7331+99991)>>>0)}
+
+function makeOptions(answer,rng,diff){
+  const set=new Set([answer]);
+  const spread=diff===1?Math.max(3,Math.floor(answer*.25)):diff===2?Math.max(10,Math.floor(answer*.2)):Math.max(20,Math.floor(answer*.15));
+  let i=0;
+  while(set.size<4&&i++<80){const d=rng.int(1,spread);const c=answer+(rng.next()>.5?1:-1)*d;if(c>0&&c!==answer)set.add(c)}
+  let fb=answer+spread+1;while(set.size<4)set.add(fb++);
+  const arr=Array.from(set);
+  for(let j=arr.length-1;j>0;j--){const k=rng.int(0,j);[arr[j],arr[k]]=[arr[k],arr[j]]}
+  return arr;
+}
+
+// ─── NAME/ITEM POOLS ─────────────────────────────────────────────────────────
+const RO_N=['Ana','Mihai','Elena','Radu','Maria','Ionel','Andrei','Cristina','Bogdan','Ioana','Alexandru','Diana','Florin','Sorina','Vlad'];
+const EN_N=['Emma','Liam','Sophia','Noah','Olivia','Jack','Ava','Charlie','Mia','Oliver','Isabella','Lucas','Amelia','Henry','Grace'];
+const SHE=['she','he','she','he','she','he','he','she','she','he','she','he','he','she','he'];
+const FR_RO=['mere','pere','portocale','prune','cireșe','piersici','banane'];
+const FR_EN=['apples','pears','oranges','plums','cherries','peaches','bananas'];
+const SC_RO=['caiete','creioane','cărți','markere','rigle','gume de șters'];
+const SC_EN=['notebooks','pencils','books','markers','rulers','erasers'];
+const TY_RO=['bile','stickere','figurine','jetoane','cărți de joc','puzzle-uri'];
+const TY_EN=['marbles','stickers','figurines','tokens','playing cards','puzzles'];
+const SW_RO=['bomboane','ciocolate','gume','caramele','dropsuri','jeleuri'];
+const SW_EN=['sweets','chocolates','chewing gums','toffees','drops','jellies'];
+
+function addRange(d){return d===1?[10,90]:d===2?[100,900]:[1000,9000]}
+function mulRange(d){return d===1?[2,12]:d===2?[3,25]:[12,99]}
+
+// ─── TEMPLATES ───────────────────────────────────────────────────────────────
+function addT(ti,qi,d,rng){
+  const v=(ti+qi)%8,ni=rng.int(0,14),nro=RO_N[ni],nen=EN_N[ni],she=SHE[ni];
+  const He=she==='she'?'She':'He';
+  const [lo,hi]=addRange(d);
+  const a=rng.int(lo,hi),b=rng.int(lo,hi),ans=a+b;
+  switch(v){
+    case 0:{const fi=rng.int(0,6);let fj=rng.int(0,5);if(fj>=fi)fj++;
+      return{cat:'addition',at:'mc',
+        ro:`${nro} are ${a} ${FR_RO[fi]} și ${b} ${FR_RO[fj]}. Câte fructe are în total?`,
+        en:`${nen} has ${a} ${FR_EN[fi]} and ${b} ${FR_EN[fj]}. How many pieces of fruit does ${she} have in total?`,
+        hro:`Adună cele două cantități: ${a} + ${b} = ?`,hen:`Add the two quantities: ${a} + ${b} = ?`,ans,uro:'fructe',uen:'pieces of fruit'}}
+    case 1:{const si=rng.int(0,5);
+      return{cat:'addition',at:'mc',
+        ro:`La magazin s-au adus ${a} ${SC_RO[si]} dimineața și ${b} ${SC_RO[si]} după-amiaza. Câte ${SC_RO[si]} s-au adus în total?`,
+        en:`A shop received ${a} ${SC_EN[si]} in the morning and ${b} ${SC_EN[si]} in the afternoon. How many ${SC_EN[si]} in total?`,
+        hro:`Adună: ${a} + ${b} = ?`,hen:`Add: ${a} + ${b} = ?`,ans,uro:SC_RO[si],uen:SC_EN[si]}}
+    case 2:return{cat:'addition',at:'mc',
+      ro:`${nro} a câștigat ${a} puncte în prima repriză și ${b} în a doua. Câte puncte a câștigat în total?`,
+      en:`${nen} scored ${a} points in the first half and ${b} in the second. How many points in total?`,
+      hro:`Adună punctele: ${a} + ${b} = ?`,hen:`Add the points: ${a} + ${b} = ?`,ans,uro:'puncte',uen:'points'}
+    case 3:return{cat:'addition',at:'mc',
+      ro:`${nro} a mers ${a} km cu bicicleta și ${b} km pe jos. Ce distanță totală a parcurs?`,
+      en:`${nen} cycled ${a} km and walked ${b} km. What total distance did ${she} cover?`,
+      hro:`Adună distanțele: ${a} + ${b} = ?`,hen:`Add the distances: ${a} + ${b} = ?`,ans,uro:'km',uen:'km'}
+    case 4:{const ti2=rng.int(0,5);
+      return{cat:'addition',at:'mc',
+        ro:`${nro} are ${a} ${TY_RO[ti2]} și primește încă ${b} de la un prieten. Câte ${TY_RO[ti2]} are acum?`,
+        en:`${nen} has ${a} ${TY_EN[ti2]} and receives ${b} more from a friend. How many does ${she} have now?`,
+        hro:`Adună: ${a} + ${b} = ?`,hen:`Add: ${a} + ${b} = ?`,ans,uro:TY_RO[ti2],uen:TY_EN[ti2]}}
+    case 5:return{cat:'addition',at:'mc',
+      ro:`O bibliotecă are ${a} cărți la etajul 1 și ${b} cărți la etajul 2. Câte cărți are în total?`,
+      en:`A library has ${a} books on floor 1 and ${b} books on floor 2. How many books in total?`,
+      hro:`Adună: ${a} + ${b} = ?`,hen:`Add: ${a} + ${b} = ?`,ans,uro:'cărți',uen:'books'}
+    case 6:return{cat:'addition',at:'mc',
+      ro:`${nro} a economisit ${a} lei luna trecută și ${b} lei luna aceasta. Câți lei a economisit în total?`,
+      en:`${nen} saved ${a} lei last month and ${b} lei this month. How much has ${she} saved in total?`,
+      hro:`Adună: ${a} + ${b} = ?`,hen:`Add: ${a} + ${b} = ?`,ans,uro:'lei',uen:'lei'}
+    default:{const s1=rng.int(lo,hi),s2=rng.int(lo,hi);
+      return{cat:'addition',at:'mc',
+        ro:`Echipa roșie a marcat ${s1} goluri și echipa albastră ${s2} goluri. Câte goluri s-au marcat în total?`,
+        en:`The red team scored ${s1} goals and the blue team scored ${s2} goals. How many goals in total?`,
+        hro:`Adună: ${s1} + ${s2} = ?`,hen:`Add: ${s1} + ${s2} = ?`,ans:s1+s2,uro:'goluri',uen:'goals'}}
+  }
+}
+
+function subT(ti,qi,d,rng){
+  const v=(ti+qi)%7,ni=rng.int(0,14),nro=RO_N[ni],nen=EN_N[ni],she=SHE[ni];
+  const He=she==='she'?'She':'He';
+  const [lo,hi]=addRange(d);
+  const a=rng.int(lo+Math.floor(hi*.3),hi),b=rng.int(Math.floor(lo*.5),Math.floor(a*.7)),ans=a-b;
+  switch(v){
+    case 0:{const ti2=rng.int(0,5);
+      return{cat:'subtraction',at:'mc',
+        ro:`${nro} are ${a} ${TY_RO[ti2]}. Dă ${b} ${TY_RO[ti2]} prietenului. Câte ${TY_RO[ti2]} îi mai rămân?`,
+        en:`${nen} has ${a} ${TY_EN[ti2]}. ${He} gives ${b} to a friend. How many does ${she} have left?`,
+        hro:`Scade: ${a} - ${b} = ?`,hen:`Subtract: ${a} - ${b} = ?`,ans,uro:TY_RO[ti2],uen:TY_EN[ti2]}}
+    case 1:return{cat:'subtraction',at:'mc',
+      ro:`${nro} are ${a} lei. Cumpără o jucărie care costă ${b} lei. Câți lei îi mai rămân?`,
+      en:`${nen} has ${a} lei. ${He} buys a toy costing ${b} lei. How many lei does ${she} have left?`,
+      hro:`Scade: ${a} - ${b} = ?`,hen:`Subtract: ${a} - ${b} = ?`,ans,uro:'lei',uen:'lei'}
+    case 2:return{cat:'subtraction',at:'mc',
+      ro:`O carte are ${a} pagini. ${nro} a citit deja ${b} pagini. Câte pagini mai are de citit?`,
+      en:`A book has ${a} pages. ${nen} has read ${b} pages. How many pages are left to read?`,
+      hro:`Scade: ${a} - ${b} = ?`,hen:`Subtract: ${a} - ${b} = ?`,ans,uro:'pagini',uen:'pages'}
+    case 3:return{cat:'subtraction',at:'mc',
+      ro:`Într-un pom sunt ${a} mere. Au căzut ${b} mere. Câte mere au mai rămas?`,
+      en:`A tree has ${a} apples. ${b} apples fell. How many apples are left on the tree?`,
+      hro:`Scade: ${a} - ${b} = ?`,hen:`Subtract: ${a} - ${b} = ?`,ans,uro:'mere',uen:'apples'}
+    case 4:return{cat:'subtraction',at:'mc',
+      ro:`La un concurs participă ${a} elevi. ${b} s-au retras. Câți elevi mai participă?`,
+      en:`${a} students enter a competition. ${b} withdraw. How many are still competing?`,
+      hro:`Scade: ${a} - ${b} = ?`,hen:`Subtract: ${a} - ${b} = ?`,ans,uro:'elevi',uen:'students'}
+    case 5:{const si=rng.int(0,5);
+      return{cat:'subtraction',at:'mc',
+        ro:`${nro} a cumpărat ${a} ${SW_RO[si]}. A mâncat ${b}. Câte ${SW_RO[si]} i-au mai rămas?`,
+        en:`${nen} bought ${a} ${SW_EN[si]}. ${He} ate ${b}. How many ${SW_EN[si]} are left?`,
+        hro:`Scade: ${a} - ${b} = ?`,hen:`Subtract: ${a} - ${b} = ?`,ans,uro:SW_RO[si],uen:SW_EN[si]}}
+    default:return{cat:'subtraction',at:'mc',
+      ro:`Stadionul are ${a} locuri. La meci au venit ${b} suporteri. Câte locuri au rămas libere?`,
+      en:`The stadium has ${a} seats. ${b} supporters came. How many seats were left empty?`,
+      hro:`Scade: ${a} - ${b} = ?`,hen:`Subtract: ${a} - ${b} = ?`,ans,uro:'locuri',uen:'seats'}
+  }
+}
+
+function mulT(ti,qi,d,rng){
+  const v=(ti+qi)%8,ni=rng.int(0,14),nro=RO_N[ni],nen=EN_N[ni],she=SHE[ni];
+  const [mlo,mhi]=mulRange(d);
+  switch(v){
+    case 0:{const sh=rng.int(2,d===1?8:20),bp=rng.int(mlo,mhi);
+      return{cat:'multiplication',at:'mc',
+        ro:`La bibliotecă sunt ${sh} rafturi cu câte ${bp} cărți. Câte cărți sunt în total?`,
+        en:`A library has ${sh} shelves with ${bp} books each. How many books in total?`,
+        hro:`Înmulțește: ${sh} × ${bp} = ?`,hen:`Multiply: ${sh} × ${bp} = ?`,ans:sh*bp,uro:'cărți',uen:'books'}}
+    case 1:{const bx=rng.int(2,d===1?10:30),pb=rng.int(mlo,mhi),si=rng.int(0,5);
+      return{cat:'multiplication',at:'mc',
+        ro:`Un transport are ${bx} cutii cu câte ${pb} ${SC_RO[si]}. Câte ${SC_RO[si]} în total?`,
+        en:`A shipment has ${bx} boxes of ${pb} ${SC_EN[si]} each. How many ${SC_EN[si]} in total?`,
+        hro:`Înmulțește: ${bx} × ${pb} = ?`,hen:`Multiply: ${bx} × ${pb} = ?`,ans:bx*pb,uro:SC_RO[si],uen:SC_EN[si]}}
+    case 2:{const rw=rng.int(2,d===1?10:25),cl=rng.int(mlo,mhi);
+      return{cat:'multiplication',at:'mc',
+        ro:`Într-o grădină sunt ${rw} rânduri cu câte ${cl} flori pe rând. Câte flori sunt în total?`,
+        en:`A garden has ${rw} rows of ${cl} flowers each. How many flowers in total?`,
+        hro:`Înmulțește: ${rw} × ${cl} = ?`,hen:`Multiply: ${rw} × ${cl} = ?`,ans:rw*cl,uro:'flori',uen:'flowers'}}
+    case 3:{const pr=rng.int(mlo,mhi),qt=rng.int(2,d===1?8:20);
+      return{cat:'multiplication',at:'mc',
+        ro:`Un bilet de cinema costă ${pr} lei. Cât costă ${qt} bilete?`,
+        en:`A cinema ticket costs ${pr} lei. How much do ${qt} tickets cost?`,
+        hro:`Înmulțește: ${pr} × ${qt} = ?`,hen:`Multiply: ${pr} × ${qt} = ?`,ans:pr*qt,uro:'lei',uen:'lei'}}
+    case 4:{const ppd=rng.int(mlo,mhi),dy=rng.int(2,d===1?7:30);
+      return{cat:'multiplication',at:'mc',
+        ro:`${nro} citește ${ppd} pagini pe zi. Câte pagini citește în ${dy} zile?`,
+        en:`${nen} reads ${ppd} pages a day. How many pages does ${she} read in ${dy} days?`,
+        hro:`Înmulțește: ${ppd} × ${dy} = ?`,hen:`Multiply: ${ppd} × ${dy} = ?`,ans:ppd*dy,uro:'pagini',uen:'pages'}}
+    case 5:{const lg=rng.int(mlo,mhi),an=rng.int(2,15);
+      return{cat:'multiplication',at:'mc',
+        ro:`O pungă conține ${lg} bile. Câte bile sunt în ${an} pungi?`,
+        en:`A bag contains ${lg} marbles. How many marbles are in ${an} bags?`,
+        hro:`Înmulțește: ${lg} × ${an} = ?`,hen:`Multiply: ${lg} × ${an} = ?`,ans:lg*an,uro:'bile',uen:'marbles'}}
+    case 6:{const wk=rng.int(mlo,mhi),nb=rng.int(2,d===1?5:12);const b2=rng.int(mlo,mhi);
+      return{cat:'multiplication',at:'mc',
+        ro:`${nro} economisește ${b2} lei pe săptămână. Câți lei are după ${nb} săptămâni?`,
+        en:`${nen} saves ${b2} lei per week. How much does ${she} have after ${nb} weeks?`,
+        hro:`Înmulțește: ${b2} × ${nb} = ?`,hen:`Multiply: ${b2} × ${nb} = ?`,ans:b2*nb,uro:'lei',uen:'lei'}}
+    default:{const st=rng.int(mlo,mhi),pg=rng.int(2,d===1?8:20);
+      return{cat:'multiplication',at:'mc',
+        ro:`${nro} are un album de timbre. Pe fiecare din cele ${pg} pagini are câte ${st} timbre. Câte timbre are în total?`,
+        en:`${nen} has a stamp album. Each of the ${pg} pages has ${st} stamps. How many stamps in total?`,
+        hro:`Înmulțește: ${pg} × ${st} = ?`,hen:`Multiply: ${pg} × ${st} = ?`,ans:pg*st,uro:'timbre',uen:'stamps'}}
+  }
+}
+
+function divT(ti,qi,d,rng){
+  const v=(ti+qi)%7,ni=rng.int(0,14),nro=RO_N[ni],nen=EN_N[ni],she=SHE[ni];
+  const He=she==='she'?'She':'He';
+  const div=rng.int(...(d===1?[2,10]:d===2?[3,15]:[4,20]));
+  const quot=rng.int(...(d===1?[2,12]:d===2?[5,30]:[10,50]));
+  const tot=div*quot;
+  switch(v){
+    case 0:{const si=rng.int(0,5);
+      return{cat:'division',at:'num',
+        ro:`${nro} are ${tot} ${SW_RO[si]} de împărțit în mod egal la ${div} prieteni. Câte ${SW_RO[si]} primește fiecare?`,
+        en:`${nen} has ${tot} ${SW_EN[si]} to share equally among ${div} friends. How many does each friend get?`,
+        hro:`Împarte: ${tot} ÷ ${div} = ?`,hen:`Divide: ${tot} ÷ ${div} = ?`,ans:quot,uro:SW_RO[si],uen:SW_EN[si]}}
+    case 1:return{cat:'division',at:'num',
+      ro:`La o excursie participă ${tot} elevi, împărțiți în grupe de câte ${div}. Câte grupe se formează?`,
+      en:`${tot} students go on a trip, divided into groups of ${div}. How many groups are formed?`,
+      hro:`Împarte: ${tot} ÷ ${div} = ?`,hen:`Divide: ${tot} ÷ ${div} = ?`,ans:quot,uro:'grupe',uen:'groups'}
+    case 2:return{cat:'division',at:'num',
+      ro:`${nro} a cules ${tot} mere și le pune în coșuri de câte ${div}. Câte coșuri umple?`,
+      en:`${nen} picked ${tot} apples and puts them in baskets of ${div} each. How many baskets?`,
+      hro:`Împarte: ${tot} ÷ ${div} = ?`,hen:`Divide: ${tot} ÷ ${div} = ?`,ans:quot,uro:'coșuri',uen:'baskets'}
+    case 3:{const si=rng.int(0,5);
+      return{cat:'division',at:'num',
+        ro:`${tot} ${SC_RO[si]} sunt distribuite egal în ${div} clase. Câte ${SC_RO[si]} primește fiecare clasă?`,
+        en:`${tot} ${SC_EN[si]} are shared equally among ${div} classes. How many per class?`,
+        hro:`Împarte: ${tot} ÷ ${div} = ?`,hen:`Divide: ${tot} ÷ ${div} = ?`,ans:quot,uro:SC_RO[si],uen:SC_EN[si]}}
+    case 4:return{cat:'division',at:'num',
+      ro:`Un fermier are ${tot} ouă și le pune în cutii de câte ${div}. Câte cutii complete poate umple?`,
+      en:`A farmer has ${tot} eggs to put in boxes of ${div}. How many complete boxes can be filled?`,
+      hro:`Împarte: ${tot} ÷ ${div} = ?`,hen:`Divide: ${tot} ÷ ${div} = ?`,ans:quot,uro:'cutii',uen:'boxes'}
+    case 5:return{cat:'division',at:'num',
+      ro:`${nro} a primit ${tot} lei și îi împarte egal pe ${div} săptămâni. Câți lei poate cheltui în fiecare săptămână?`,
+      en:`${nen} received ${tot} lei and splits it equally over ${div} weeks. How many lei can ${she} spend each week?`,
+      hro:`Împarte: ${tot} ÷ ${div} = ?`,hen:`Divide: ${tot} ÷ ${div} = ?`,ans:quot,uro:'lei',uen:'lei'}
+    default:return{cat:'division',at:'num',
+      ro:`${tot} fotbaliști se împart în echipe de câte ${div} jucători. Câte echipe se pot forma?`,
+      en:`${tot} footballers are divided into teams of ${div}. How many teams can be formed?`,
+      hro:`Împarte: ${tot} ÷ ${div} = ?`,hen:`Divide: ${tot} ÷ ${div} = ?`,ans:quot,uro:'echipe',uen:'teams'}
+  }
+}
+
+function fracT(ti,qi,d,rng){
+  const v=(ti+qi)%6,ni=rng.int(0,14),nro=RO_N[ni],nen=EN_N[ni],she=SHE[ni];
+  const He=she==='she'?'She':'He';
+  switch(v){
+    case 0:{const tot=(rng.int(d===1?10:20,d===1?40:100))*2;const ans=tot/2;
+      return{cat:'fractions',at:'mc',
+        ro:`${nro} are ${tot} ${TY_RO[0]}. Dă jumătate prietenului. Câte ${TY_RO[0]} i-au rămas?`,
+        en:`${nen} has ${tot} ${TY_EN[0]}. ${He} gives half to a friend. How many does ${she} have left?`,
+        hro:`Jumătate = împarte la 2: ${tot} ÷ 2 = ?`,hen:`Half = divide by 2: ${tot} ÷ 2 = ?`,ans,uro:TY_RO[0],uen:TY_EN[0]}}
+    case 1:{const tot=(rng.int(d===1?4:8,d===1?20:60))*4;const ans=tot/4;
+      return{cat:'fractions',at:'mc',
+        ro:`Un sfert din cei ${tot} elevi participă la concursul de matematică. Câți elevi participă?`,
+        en:`A quarter of the ${tot} students take part in the maths competition. How many participate?`,
+        hro:`Un sfert = împarte la 4: ${tot} ÷ 4 = ?`,hen:`A quarter = divide by 4: ${tot} ÷ 4 = ?`,ans,uro:'elevi',uen:'students'}}
+    case 2:{const tot=(rng.int(d===1?3:9,d===1?15:60))*3;const ans=tot/3;
+      return{cat:'fractions',at:'mc',
+        ro:`O treime din cei ${tot} copii de la petrecere au câștigat premii. Câți copii au câștigat?`,
+        en:`One third of the ${tot} children at the party won prizes. How many won?`,
+        hro:`O treime = împarte la 3: ${tot} ÷ 3 = ?`,hen:`One third = divide by 3: ${tot} ÷ 3 = ?`,ans,uro:'copii',uen:'children'}}
+    case 3:{const sl=rng.int(6,12),eat=rng.int(1,sl-1);
+      return{cat:'fractions',at:'mc',
+        ro:`O pizza a fost tăiată în ${sl} felii egale. ${nro} a mâncat ${eat} felii. Câte felii au mai rămas?`,
+        en:`A pizza was cut into ${sl} equal slices. ${nen} ate ${eat} slices. How many slices are left?`,
+        hro:`Scade feliile mâncate: ${sl} - ${eat} = ?`,hen:`Subtract the eaten slices: ${sl} - ${eat} = ?`,ans:sl-eat,uro:'felii',uen:'slices'}}
+    case 4:{const tot=(rng.int(d===1?10:20,d===1?40:100))*2;const ans=tot/2;
+      return{cat:'fractions',at:'mc',
+        ro:`${nro} a cheltuit jumătate din cei ${tot} lei. Câți lei a cheltuit?`,
+        en:`${nen} spent half of ${tot} lei. How much did ${she} spend?`,
+        hro:`Jumătate din ${tot} = ${tot} ÷ 2 = ?`,hen:`Half of ${tot} = ${tot} ÷ 2 = ?`,ans,uro:'lei',uen:'lei'}}
+    default:{const tot=(rng.int(d===1?4:8,d===1?20:60))*4;const ans=tot*3/4;
+      return{cat:'fractions',at:'mc',
+        ro:`${nro} a rezolvat trei sferturi din cele ${tot} exerciții de teme. Câte exerciții a rezolvat?`,
+        en:`${nen} solved three quarters of ${tot} homework exercises. How many did ${she} solve?`,
+        hro:`Trei sferturi: (${tot} ÷ 4) × 3. Mai întâi împarte la 4, apoi înmulțește cu 3.`,
+        hen:`Three quarters: (${tot} ÷ 4) × 3. First divide by 4, then multiply by 3.`,ans,uro:'exerciții',uen:'exercises'}}
+  }
+}
+
+function geoPerT(ti,qi,d,rng){
+  const v=ti%5;
+  const [lo,hi]=d===1?[2,20]:d===2?[10,50]:[20,100];
+  switch(v){
+    case 0:{const l=rng.int(lo,hi),w=rng.int(lo,hi);
+      return{cat:'geometry',at:'mc',
+        ro:`Un dreptunghi are lungimea ${l} cm și lățimea ${w} cm. Care este perimetrul?`,
+        en:`A rectangle has length ${l} cm and width ${w} cm. What is its perimeter?`,
+        hro:`Perimetrul dreptunghiului = 2 × (lungime + lățime) = 2 × (${l} + ${w}) = ?`,
+        hen:`Perimeter of rectangle = 2 × (length + width) = 2 × (${l} + ${w}) = ?`,ans:2*(l+w),uro:'cm',uen:'cm'}}
+    case 1:{const s=rng.int(lo,hi);
+      return{cat:'geometry',at:'mc',
+        ro:`Un pătrat are latura de ${s} cm. Care este perimetrul?`,
+        en:`A square has a side of ${s} cm. What is its perimeter?`,
+        hro:`Perimetrul pătratului = 4 × latura = 4 × ${s} = ?`,hen:`Perimeter of square = 4 × side = 4 × ${s} = ?`,ans:4*s,uro:'cm',uen:'cm'}}
+    case 2:{const l=rng.int(lo,hi),w=rng.int(lo,hi);
+      return{cat:'geometry',at:'mc',
+        ro:`O grădină dreptunghiulară are lungimea ${l} m și lățimea ${w} m. Cât de lung este gardul din jur?`,
+        en:`A rectangular garden is ${l} m long and ${w} m wide. How long is the surrounding fence?`,
+        hro:`Gardul = perimetrul = 2 × (${l} + ${w}) = ?`,hen:`Fence = perimeter = 2 × (${l} + ${w}) = ?`,ans:2*(l+w),uro:'m',uen:'m'}}
+    case 3:{const s=rng.int(lo,hi);
+      return{cat:'geometry',at:'mc',
+        ro:`Curtea școlii e un pătrat cu latura de ${s} m. Cât de lung este gardul din jur?`,
+        en:`The school yard is a square with side ${s} m. How long is the surrounding fence?`,
+        hro:`Gard = 4 × ${s} = ?`,hen:`Fence = 4 × ${s} = ?`,ans:4*s,uro:'m',uen:'m'}}
+    default:{const l=rng.int(lo,hi),w=rng.int(lo,hi);
+      return{cat:'geometry',at:'mc',
+        ro:`O clasă are forma unui dreptunghi de ${l} m pe ${w} m. Care este perimetrul clasei?`,
+        en:`A classroom is a rectangle ${l} m by ${w} m. What is the perimeter?`,
+        hro:`Perimetrul = 2 × (${l} + ${w}) = ?`,hen:`Perimeter = 2 × (${l} + ${w}) = ?`,ans:2*(l+w),uro:'m',uen:'m'}}
+  }
+}
+
+function geoAreaT(ti,qi,d,rng){
+  const v=ti%5;
+  const [lo,hi]=d===1?[2,15]:d===2?[5,40]:[10,80];
+  switch(v){
+    case 0:{const l=rng.int(lo,hi),w=rng.int(lo,hi);
+      return{cat:'geometry',at:'num',
+        ro:`O cameră are lungimea ${l} m și lățimea ${w} m. Care este aria camerei?`,
+        en:`A room is ${l} m long and ${w} m wide. What is the area?`,
+        hro:`Aria dreptunghiului = lungime × lățime = ${l} × ${w} = ?`,hen:`Area = length × width = ${l} × ${w} = ?`,ans:l*w,uro:'m²',uen:'m²'}}
+    case 1:{const s=rng.int(lo,hi);
+      return{cat:'geometry',at:'num',
+        ro:`O masă pătrată are latura de ${s} cm. Care este aria mesei?`,
+        en:`A square table has a side of ${s} cm. What is its area?`,
+        hro:`Aria pătratului = latura × latura = ${s} × ${s} = ?`,hen:`Area of square = ${s} × ${s} = ?`,ans:s*s,uro:'cm²',uen:'cm²'}}
+    case 2:{const l=rng.int(lo,hi),w=rng.int(lo,hi);
+      return{cat:'geometry',at:'num',
+        ro:`O grădină dreptunghiulară are lungimea ${l} m și lățimea ${w} m. Care este suprafața grădinii?`,
+        en:`A rectangular garden is ${l} m long and ${w} m wide. What is its area?`,
+        hro:`Suprafața = ${l} × ${w} = ?`,hen:`Area = ${l} × ${w} = ?`,ans:l*w,uro:'m²',uen:'m²'}}
+    case 3:{const l=rng.int(lo,hi),w=rng.int(lo,hi);
+      return{cat:'geometry',at:'num',
+        ro:`Un covor dreptunghiular are ${l} dm lungime și ${w} dm lățime. Care este aria covorului?`,
+        en:`A rectangular rug is ${l} dm long and ${w} dm wide. What is its area?`,
+        hro:`Aria = ${l} × ${w} = ?`,hen:`Area = ${l} × ${w} = ?`,ans:l*w,uro:'dm²',uen:'dm²'}}
+    default:{const s=rng.int(lo,hi);
+      return{cat:'geometry',at:'num',
+        ro:`Un teren de joacă pătrat are latura de ${s} m. Care este suprafața terenului?`,
+        en:`A square playground has a side of ${s} m. What is its area?`,
+        hro:`Aria = ${s} × ${s} = ?`,hen:`Area = ${s} × ${s} = ?`,ans:s*s,uro:'m²',uen:'m²'}}
+  }
+}
+
+function timeT(ti,qi,d,rng){
+  const v=ti%5,ni=rng.int(0,14),nro=RO_N[ni],nen=EN_N[ni],she=SHE[ni];
+  switch(v){
+    case 0:{const hr=rng.int(1,d===1?3:5),mn=rng.int(5,55);
+      return{cat:'time',at:'num',
+        ro:`Un film durează ${hr} ore și ${mn} minute. Câte minute durează în total?`,
+        en:`A film lasts ${hr} hours and ${mn} minutes. How many minutes in total?`,
+        hro:`1 oră = 60 minute. Calculează: ${hr} × 60 + ${mn} = ?`,hen:`1 hour = 60 minutes. Calculate: ${hr} × 60 + ${mn} = ?`,ans:hr*60+mn,uro:'minute',uen:'minutes'}}
+    case 1:{const wk=rng.int(d===1?1:2,d===1?4:12);
+      return{cat:'time',at:'num',
+        ro:`Vacanța durează ${wk} ${wk===1?'săptămână':'săptămâni'}. Câte zile durează?`,
+        en:`A holiday lasts ${wk} ${wk===1?'week':'weeks'}. How many days is that?`,
+        hro:`1 săptămână = 7 zile. Calculează: ${wk} × 7 = ?`,hen:`1 week = 7 days. Calculate: ${wk} × 7 = ?`,ans:wk*7,uro:'zile',uen:'days'}}
+    case 2:{const dy=rng.int(d===1?1:2,d===1?5:14);
+      return{cat:'time',at:'num',
+        ro:`${nro} a fost plecat ${dy} ${dy===1?'zi':'zile'} în excursie. Câte ore a lipsit? (1 zi = 24 ore)`,
+        en:`${nen} was away for ${dy} ${dy===1?'day':'days'}. How many hours was ${she} away? (1 day = 24 hours)`,
+        hro:`1 zi = 24 ore. Calculează: ${dy} × 24 = ?`,hen:`1 day = 24 hours. Calculate: ${dy} × 24 = ?`,ans:dy*24,uro:'ore',uen:'hours'}}
+    case 3:{const mpd=rng.int(d===1?15:20,d===1?60:90),dy=rng.int(2,d===1?5:10);
+      return{cat:'time',at:'num',
+        ro:`${nro} exersează pian ${mpd} minute pe zi. Câte minute exersează în ${dy} zile?`,
+        en:`${nen} practises piano ${mpd} minutes a day. How many minutes in ${dy} days?`,
+        hro:`Înmulțește: ${mpd} × ${dy} = ?`,hen:`Multiply: ${mpd} × ${dy} = ?`,ans:mpd*dy,uro:'minute',uen:'minutes'}}
+    default:{const mo=rng.int(d===1?1:2,d===1?6:12);
+      return{cat:'time',at:'num',
+        ro:`Un proiect durează ${mo} ${mo===1?'lună':'luni'}. Câte zile? (30 zile/lună)`,
+        en:`A project takes ${mo} ${mo===1?'month':'months'}. How many days? (30 days/month)`,
+        hro:`1 lună ≈ 30 zile. Calculează: ${mo} × 30 = ?`,hen:`1 month ≈ 30 days. Calculate: ${mo} × 30 = ?`,ans:mo*30,uro:'zile',uen:'days'}}
+  }
+}
+
+function moneyT(ti,qi,d,rng){
+  const v=ti%6,ni=rng.int(0,14),nro=RO_N[ni],nen=EN_N[ni],she=SHE[ni];
+  const He=she==='she'?'She':'He';
+  const [plo,phi]=d===1?[3,20]:d===2?[10,50]:[20,200];
+  switch(v){
+    case 0:{const pr=rng.int(plo,phi),qt=rng.int(2,d===1?8:20),si=rng.int(0,5);
+      return{cat:'money',at:'mc',
+        ro:`${nro} cumpără ${qt} ${SC_RO[si]} la ${pr} lei bucata. Cât plătește în total?`,
+        en:`${nen} buys ${qt} ${SC_EN[si]} at ${pr} lei each. How much does ${she} pay in total?`,
+        hro:`Înmulțește: ${pr} × ${qt} = ?`,hen:`Multiply: ${pr} × ${qt} = ?`,ans:pr*qt,uro:'lei',uen:'lei'}}
+    case 1:{const bg=rng.int(d===1?20:50,d===1?100:300),co=rng.int(Math.floor(bg*.3),Math.floor(bg*.8));
+      return{cat:'money',at:'mc',
+        ro:`${nro} are ${bg} lei. Cumpără o carte care costă ${co} lei. Câți lei îi mai rămân?`,
+        en:`${nen} has ${bg} lei. ${He} buys a book for ${co} lei. How much does ${she} have left?`,
+        hro:`Scade: ${bg} - ${co} = ?`,hen:`Subtract: ${bg} - ${co} = ?`,ans:bg-co,uro:'lei',uen:'lei'}}
+    case 2:{const wk=rng.int(plo,phi),nb=rng.int(2,10);
+      return{cat:'money',at:'mc',
+        ro:`${nro} primește ${wk} lei de buzunar pe săptămână. Câți lei are după ${nb} săptămâni?`,
+        en:`${nen} gets ${wk} lei pocket money a week. How much after ${nb} weeks?`,
+        hro:`Înmulțește: ${wk} × ${nb} = ?`,hen:`Multiply: ${wk} × ${nb} = ?`,ans:wk*nb,uro:'lei',uen:'lei'}}
+    case 3:{const p1=rng.int(plo,phi),p2=rng.int(plo,phi);
+      return{cat:'money',at:'mc',
+        ro:`${nro} cumpără un sandwich care costă ${p1} lei și un suc care costă ${p2} lei. Cât plătește în total?`,
+        en:`${nen} buys a sandwich for ${p1} lei and a drink for ${p2} lei. How much does ${she} pay?`,
+        hro:`Adună: ${p1} + ${p2} = ?`,hen:`Add: ${p1} + ${p2} = ?`,ans:p1+p2,uro:'lei',uen:'lei'}}
+    case 4:{const div=rng.int(2,5),tot2=rng.int(d===1?10:20,d===1?60:200)*div;
+      return{cat:'money',at:'mc',
+        ro:`${tot2} lei sunt împărțiți egal între ${div} copii. Câți lei primește fiecare?`,
+        en:`${tot2} lei are shared equally between ${div} children. How many lei each?`,
+        hro:`Împarte: ${tot2} ÷ ${div} = ?`,hen:`Divide: ${tot2} ÷ ${div} = ?`,ans:tot2/div,uro:'lei',uen:'lei'}}
+    default:{const pr=rng.int(plo,phi),qt=rng.int(2,d===1?6:15),ex=rng.int(1,pr*2);
+      const tot3=pr*qt+ex;
+      return{cat:'money',at:'mc',
+        ro:`${nro} are ${tot3} lei. Vrea să cumpere ${qt} jucării la ${pr} lei bucata. Cât va plăti pentru toate?`,
+        en:`${nen} has ${tot3} lei. ${He} wants to buy ${qt} toys at ${pr} lei each. How much to pay for all?`,
+        hro:`Înmulțește prețul × cantitatea: ${pr} × ${qt} = ?`,hen:`Multiply price × quantity: ${pr} × ${qt} = ?`,ans:pr*qt,uro:'lei',uen:'lei'}}
+  }
+}
+
+function mixedT(ti,qi,d,rng){
+  if(d<2)return addT(ti,qi,d,rng);
+  const v=(ti+qi)%6,ni=rng.int(0,14),nro=RO_N[ni],nen=EN_N[ni],she=SHE[ni];
+  switch(v){
+    case 0:{const pk=rng.int(5,30),kg=rng.int(3,15),disc=rng.int(5,20);const tot=pk*kg;
+      return{cat:'money',at:'mc',
+        ro:`Fructele costă ${pk} lei/kg. ${nro} cumpără ${kg} kg și primește o reducere de ${disc} lei. Cât plătește?`,
+        en:`Fruit costs ${pk} lei/kg. ${nen} buys ${kg} kg and gets a ${disc} lei discount. How much does ${she} pay?`,
+        hro:`Pasul 1: Total = ${pk} × ${kg}. Pasul 2: Scade reducerea de ${disc} lei.`,
+        hen:`Step 1: Total = ${pk} × ${kg}. Step 2: Subtract the ${disc} lei discount.`,ans:tot-disc,uro:'lei',uen:'lei'}}
+    case 1:{const sp=rng.int(10,80),tm=rng.int(2,6),ex=rng.int(5,50);
+      return{cat:'addition',at:'mc',
+        ro:`Un tren parcurge ${sp} km/h. După ${tm} ore, mai parcurge ${ex} km. Ce distanță totală a parcurs?`,
+        en:`A train travels ${sp} km/h. After ${tm} hours it covers ${ex} more km. What total distance?`,
+        hro:`Pasul 1: Distanța = ${sp} × ${tm}. Pasul 2: Adaugă cei ${ex} km.`,
+        hen:`Step 1: Distance = ${sp} × ${tm}. Step 2: Add the extra ${ex} km.`,ans:sp*tm+ex,uro:'km',uen:'km'}}
+    case 2:{const tot=rng.int(50,200),used=rng.int(10,40),pr=rng.int(3,10);
+      return{cat:'money',at:'mc',
+        ro:`${nro} are ${tot} ${TY_RO[0]}. A vândut ${used}. Dacă vinde restul cu ${pr} lei/bucată, câți lei câștigă?`,
+        en:`${nen} has ${tot} ${TY_EN[0]}. ${she==='she'?'She':'He'} sold ${used}. Selling the rest at ${pr} lei each, how much does ${she} earn?`,
+        hro:`Pasul 1: Rămase = ${tot} - ${used}. Pasul 2: Înmulțește cu ${pr}.`,
+        hen:`Step 1: Left = ${tot} - ${used}. Step 2: Multiply by ${pr}.`,ans:(tot-used)*pr,uro:'lei',uen:'lei'}}
+    case 3:{const rw=rng.int(3,10),cl=rng.int(3,10),pr=rng.int(5,20);
+      return{cat:'money',at:'mc',
+        ro:`Un cinema are ${rw} rânduri cu câte ${cl} locuri. Dacă un bilet costă ${pr} lei și sala e plină, cât costă toate biletele?`,
+        en:`A cinema has ${rw} rows of ${cl} seats. If a ticket costs ${pr} lei and the cinema is full, how much do all tickets cost?`,
+        hro:`Pasul 1: Locuri totale = ${rw} × ${cl}. Pasul 2: Înmulțește cu ${pr}.`,
+        hen:`Step 1: Total seats = ${rw} × ${cl}. Step 2: Multiply by ${pr}.`,ans:rw*cl*pr,uro:'lei',uen:'lei'}}
+    case 4:{const dy=rng.int(3,10),pg=rng.int(10,40),bn=rng.int(5,20);
+      return{cat:'addition',at:'mc',
+        ro:`${nro} citește ${pg} pagini/zi timp de ${dy} zile. În ultima zi citește ${bn} pagini în plus. Câte pagini a citit total?`,
+        en:`${nen} reads ${pg} pages/day for ${dy} days and on the last day reads ${bn} extra pages. How many pages in total?`,
+        hro:`Pasul 1: Pagini = ${pg} × ${dy}. Pasul 2: Adaugă ${bn}.`,
+        hen:`Step 1: Pages = ${pg} × ${dy}. Step 2: Add ${bn}.`,ans:pg*dy+bn,uro:'pagini',uen:'pages'}}
+    default:{const p1=rng.int(10,50),p2=rng.int(10,50),q1=rng.int(2,5),q2=rng.int(2,5);
+      return{cat:'money',at:'mc',
+        ro:`${nro} cumpără ${q1} pizza la ${p1} lei/bucată și ${q2} sucuri la ${p2} lei/bucată. Cât plătește în total?`,
+        en:`${nen} buys ${q1} pizzas at ${p1} lei each and ${q2} drinks at ${p2} lei each. Total cost?`,
+        hro:`Pasul 1: Pizza = ${p1} × ${q1}. Pasul 2: Sucuri = ${p2} × ${q2}. Pasul 3: Adună.`,
+        hen:`Step 1: Pizzas = ${p1} × ${q1}. Step 2: Drinks = ${p2} × ${q2}. Step 3: Add.`,ans:p1*q1+p2*q2,uro:'lei',uen:'lei'}}
+  }
+}
+
+// ─── GENERATOR ────────────────────────────────────────────────────────────────
+const CAT_ICONS={addition:'➕',subtraction:'➖',multiplication:'✖️',division:'➗',fractions:'🍕',geometry:'📐',time:'⏱️',money:'💰'};
+const CAT_RO={addition:'Adunare',subtraction:'Scădere',multiplication:'Înmulțire',division:'Împărțire',fractions:'Fracții',geometry:'Geometrie',time:'Timp',money:'Bani'};
+const CAT_EN={addition:'Addition',subtraction:'Subtraction',multiplication:'Multiplication',division:'Division',fractions:'Fractions',geometry:'Geometry',time:'Time',money:'Money'};
+
+function getTemplate(qi){
+  if(qi<=3)return addT;
+  if(qi<=7)return mulT;
+  if(qi<=10)return subT;
+  if(qi<=13)return divT;
+  if(qi<=15)return fracT;
+  if(qi===16)return geoPerT;
+  if(qi===17)return geoAreaT;
+  if(qi===18)return timeT;
+  return moneyT;
+}
+
+let _problems=null;
+function getProblems(){
+  if(_problems)return _problems;
+  _problems=[];
+  let id=1;
+  for(let ti=0;ti<50;ti++){
+    const d=ti<17?1:ti<34?2:3;
+    for(let qi=0;qi<20;qi++){
+      const seed=hash(ti+1,qi+100);
+      const rng=new PRNG(seed);
+      const useMixed=d===3&&(qi===1||qi===5||qi===15);
+      const fn=useMixed?mixedT:getTemplate(qi);
+      const c=fn(ti,qi,d,rng);
+      const orng=new PRNG(hash(seed,42));
+      const opts=makeOptions(c.ans,orng,d);
+      _problems.push({id:id++,ti,qi,d,opts,...c});
+    }
+  }
+  return _problems;
+}
+
+function getTestProblems(ti){return getProblems().filter(p=>p.ti===ti)}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const SK='matei-math-v1';
+function defQ(){return{answered:false,correct:null,hintShown:false,revealed:false,selected:null}}
+function loadState(){
+  try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r)}catch{}
+  return{lang:'ro',view:'home',testId:null,tp:{}};
+}
+function saveState(s){try{localStorage.setItem(SK,JSON.stringify(s))}catch{}}
+let ST=loadState();
+let _subs=[];
+function setState(fn){ST=fn(ST);saveState(ST);_subs.forEach(f=>f())}
+
+function useStore(){
+  const [,upd]=useState(0);
+  useEffect(()=>{const f=()=>upd(n=>n+1);_subs.push(f);return()=>{_subs=_subs.filter(x=>x!==f)}},[]);
+  const s=ST;
+
+  function getOrCreate(tid){
+    return s.tp[tid]??{status:'not_started',cq:0,questions:Array.from({length:20},defQ)};
+  }
+
+  return{
+    s,
+    setLang(l){setState(s=>({...s,lang:l}))},
+    openTest(tid){
+      setState(s=>{
+        const tp=s.tp[tid]??{status:'in_progress',cq:0,questions:Array.from({length:20},defQ),startedAt:Date.now()};
+        const upd=tp.status==='not_started'?{...tp,status:'in_progress',startedAt:Date.now()}:tp;
+        return{...s,view:'test',testId:tid,tp:{...s.tp,[tid]:upd}};
+      });
+    },
+    goHome(){setState(s=>({...s,view:'home',testId:null}))},
+    openStats(){setState(s=>({...s,view:'stats',testId:null}))},
+    answer(tid,qi,val,ok){
+      setState(s=>{
+        const tp=getOrCreate(tid);
+        const qs=tp.questions.map((q,i)=>i===qi?{...q,answered:true,correct:ok,selected:val}:q);
+        const done=qs.every(q=>q.answered||q.revealed);
+        return{...s,tp:{...s.tp,[tid]:{...tp,questions:qs,status:done?'completed':'in_progress',completedAt:done?Date.now():tp.completedAt}}};
+      });
+    },
+    advance(tid){
+      setState(s=>{
+        const tp=s.tp[tid];if(!tp)return s;
+        return{...s,tp:{...s.tp,[tid]:{...tp,cq:Math.min(tp.cq+1,19)}}};
+      });
+    },
+    showHint(tid,qi){
+      setState(s=>{
+        const tp=getOrCreate(tid);
+        const qs=tp.questions.map((q,i)=>i===qi?{...q,hintShown:true}:q);
+        return{...s,tp:{...s.tp,[tid]:{...tp,questions:qs}}};
+      });
+    },
+    reveal(tid,qi){
+      setState(s=>{
+        const tp=getOrCreate(tid);
+        const qs=tp.questions.map((q,i)=>i===qi?{...q,revealed:true,answered:true,correct:false,hintShown:true}:q);
+        const done=qs.every(q=>q.answered||q.revealed);
+        return{...s,tp:{...s.tp,[tid]:{...tp,questions:qs,status:done?'completed':'in_progress',completedAt:done?Date.now():tp.completedAt}}};
+      });
+    },
+    resetTest(tid){
+      setState(s=>({...s,tp:{...s.tp,[tid]:{status:'not_started',cq:0,questions:Array.from({length:20},defQ)}}}));
+    },
+    score(tid){
+      const tp=s.tp[tid];if(!tp)return{ok:0,tot:0,rev:0};
+      return{ok:tp.questions.filter(q=>q.correct).length,tot:tp.questions.filter(q=>q.answered||q.revealed).length,rev:tp.questions.filter(q=>q.revealed).length};
+    }
+  };
+}
+
+// ─── UI COMPONENTS ────────────────────────────────────────────────────────────
+function scoreEmoji(p){return p===100?'🌟':p>=80?'😊':p>=60?'🙂':'😐'}
+
+function HomeScreen(){
+  const st=useStore();const{s,openTest,score,resetTest}=st;const lang=s.lang;
+  const levels=[{range:[0,16],badge:'l1',num:'1'},{range:[17,33],badge:'l2',num:'2'},{range:[34,49],badge:'l3',num:'3'}];
+  const lbl={ro:{l1:'Nivel 1 — Bazele (1–17)',l2:'Nivel 2 — Intermediar (18–34)',l3:'Nivel 3 — Avansat (35–50)',sub:'Selectează un test pentru a începe!',test:'Testul',reset:'Resetează',rconf:'Resetezi Testul {n}? Tot progresul va fi șters.'},
+    en:{l1:'Level 1 — Foundations (1–17)',l2:'Level 2 — Intermediate (18–34)',l3:'Level 3 — Advanced (35–50)',sub:'Select a test to begin!',test:'Test',reset:'Reset',rconf:'Reset Test {n}? All progress will be erased.'}};
+  const slab={ro:{completed:'Finalizat',in_progress:'În curs',not_started:'Nou'},en:{completed:'Done',in_progress:'In progress',not_started:'New'}};
+
+  return h('div',{className:'screen'},
+    h('div',{className:'home-title'},`🔢 ${lang==='ro'?'Matematica cu Matei':'Maths with Matei'}`),
+    h('div',{className:'home-subtitle'},lbl[lang].sub),
+    ...levels.map(({range,badge,num})=>
+      h('div',{className:'level-section',key:badge},
+        h('div',{className:'level-title'},
+          h('span',{className:`level-badge ${badge}`},num),
+          lbl[lang][badge]),
+        h('div',{className:'test-grid'},
+          ...Array.from({length:range[1]-range[0]+1},(_,i)=>{
+            const tid=range[0]+i;
+            const tp=s.tp[tid];
+            const status=tp?.status??'not_started';
+            const sc=score(tid);
+            const pct=sc.tot>0?Math.round((sc.ok/20)*100):null;
+            const scoreText=status==='completed'?`${pct}% ${scoreEmoji(pct)}`:status==='in_progress'?`${sc.tot}/20`:'—';
+            return h('div',{className:'test-card-wrap',key:tid},
+              h('button',{className:`test-card ${status}`,onClick:()=>openTest(tid)},
+                h('div',{className:'test-card-num'},`${lbl[lang].test} ${tid+1}`),
+                h('div',{className:`test-card-score${pct===100&&status==='completed'?' perfect':''}`},scoreText),
+                h('div',{className:'test-card-status'},
+                  h('span',{className:`status-dot ${status}`}),
+                  slab[lang][status],
+                  status==='completed'&&sc.rev>0?h('span',{style:{color:'#f59e0b',marginLeft:6}},`⚠️${sc.rev}`):null)),
+              status!=='not_started'?h('button',{className:'card-reset',title:lbl[lang].reset,
+                onClick:()=>{if(window.confirm(lbl[lang].rconf.replace('{n}',tid+1)))resetTest(tid)}},'↻'):null);
+          })))));
+}
+
+function MultiChoice({prob,qst,onAnswer,lang}){
+  const ans=prob.ans,unit=lang==='ro'?prob.uro:prob.uen;
+  const done=qst.answered||qst.revealed;
+  return h('div',{className:'options-grid'},
+    ...prob.opts.map(opt=>{
+      let cls='';
+      if(done){
+        if(opt===ans)cls=qst.revealed?'rev-ok':'sel-ok';
+        else if(opt===qst.selected&&!qst.correct)cls='sel-bad';
+        else cls='dimmed';
+      }
+      return h('button',{key:opt,className:`option-btn ${cls}`,disabled:done,onClick:()=>onAnswer(opt)},
+        `${opt}${unit?' '+unit:''}`);
+    }));
+}
+
+function NumInput({prob,qst,onAnswer,lang}){
+  const [inp,setInp]=useState('');
+  const done=qst.answered||qst.revealed;
+  const unit=lang==='ro'?prob.uro:prob.uen;
+  const lbl=lang==='ro'?{enter:'Introdu răspunsul:',unit:'Unitate:',check:'Verifică răspunsul'}:{enter:'Enter your answer:',unit:'Unit:',check:'Check answer'};
+  const dcls=done?(qst.revealed?'rev':qst.correct?'ok':'bad'):'';
+  const dval=done?(qst.revealed?prob.ans:(qst.selected??prob.ans)):(inp||'?');
+
+  function press(d){
+    if(done)return;
+    if(d==='⌫'){setInp(p=>p.slice(0,-1));return}
+    if(inp.length>=6)return;
+    setInp(p=>p+d);
+  }
+  function submit(){if(!inp||done)return;onAnswer(parseInt(inp,10));setInp('')}
+
+  return h('div',{className:'numeric-input-area'},
+    h('div',{style:{textAlign:'center',fontWeight:700,color:'var(--muted)',fontSize:'.9rem'}},
+      lbl.enter, unit?h('span',{style:{color:'var(--text)',marginLeft:4}},`(${lbl.unit} ${unit})`):null),
+    h('div',{className:`numeric-display ${dcls}`},`${dval}${unit&&done?' '+unit:''}`),
+    !done&&h('div',{className:'numpad'},
+      ...['1','2','3','4','5','6','7','8','9','0','⌫'].map(d=>
+        h('button',{key:d,className:`numpad-btn${d==='⌫'?' del':''}`,onClick:()=>press(d),disabled:done},d))),
+    !done&&h('button',{className:'submit-btn',onClick:submit,disabled:!inp||done},lbl.check));
+}
+
+function Results({tid,onClose,onRestart,lang}){
+  const{score}=useStore();
+  const sc=score(tid);
+  const pct=Math.round((sc.ok/20)*100);
+  const wrong=sc.tot-sc.ok-sc.rev;
+  const emoji=pct===100?'🌟':pct>=80?'🎉':pct>=60?'👍':'💪';
+  const msg={ro:pct===100?'Perfect! Ești extraordinar!':pct>=80?'Foarte bine! Continuă!':pct>=60?'Bine! Exersează mai mult!':'Nu-ți face griji, exersează!',
+    en:pct===100?'Perfect! You\'re amazing!':pct>=80?'Very good! Keep going!':pct>=60?'Good! Keep practising!':'Don\'t worry, keep practising!'}[lang];
+  const lb={ro:{ok:'Corecte',bad:'Greșite',rev:'Răspuns văzut',note1:'Ai văzut răspunsul la',note2:'întrebări.',home:'🏠 Înapoi la teste',restart:'🔄 Refă testul'},
+    en:{ok:'Correct',bad:'Wrong',rev:'Answer shown',note1:'You saw the answer for',note2:'questions.',home:'🏠 Back to tests',restart:'🔄 Retake test'}}[lang];
+
+  return h('div',{className:'overlay',onClick:onClose},
+    h('div',{className:'sheet',onClick:e=>e.stopPropagation()},
+      h('span',{className:'results-emoji'},emoji),
+      h('div',{className:'results-title'},msg),
+      h('div',{className:'results-score'},`${pct}%`),
+      h('div',{className:'results-sub'},`${sc.ok} / 20 ${lang==='ro'?'corecte':'correct'}`),
+      h('div',{className:'results-stats'},
+        h('div',{className:'r-stat'},h('div',{className:'r-stat-val g'},sc.ok),h('div',{className:'r-stat-label'},lb.ok)),
+        h('div',{className:'r-stat'},h('div',{className:'r-stat-val r'},Math.max(0,wrong)),h('div',{className:'r-stat-label'},lb.bad)),
+        h('div',{className:'r-stat'},h('div',{className:'r-stat-val o'},sc.rev),h('div',{className:'r-stat-label'},lb.rev))),
+      sc.rev>0&&h('div',{className:'results-note'},`⚠️ ${lb.note1} ${sc.rev} ${lb.note2}`),
+      onRestart&&h('button',{className:'results-restart-btn',onClick:onRestart},lb.restart),
+      h('button',{className:'results-home-btn',onClick:onClose},lb.home)));
+}
+
+function TestScreen(){
+  const st=useStore();const{s,goHome,answer,advance,showHint,reveal,score,resetTest}=st;
+  const tid=s.testId;const lang=s.lang;
+  const problems=getTestProblems(tid);
+  const tp=s.tp[tid];
+  const qi=tp.cq;const prob=problems[qi];const qst=tp.questions[qi];
+  const [showRes,setShowRes]=useState(false);
+
+  const done=qst.answered||qst.revealed;
+  const isLast=qi===19;
+  const allDone=tp.questions.every(q=>q.answered||q.revealed);
+
+  useEffect(()=>{if(allDone&&!showRes){const t=setTimeout(()=>setShowRes(true),600);return()=>clearTimeout(t)}},[allDone]);
+
+  function onAnswer(val){answer(tid,qi,val,val===prob.ans)}
+  function onNext(){if(isLast)setShowRes(true);else advance(tid)}
+  function closeRes(){setShowRes(false);goHome()}
+  function restart(){if(window.confirm(T.rconf)){resetTest(tid);setShowRes(false)}}
+
+  const progress=tp.questions.filter(q=>q.answered||q.revealed).length;
+  const text=lang==='ro'?prob.ro:prob.en;
+  const hint=lang==='ro'?prob.hro:prob.hen;
+  const unit=lang==='ro'?prob.uro:prob.uen;
+  const catLbl=lang==='ro'?CAT_RO[prob.cat]:CAT_EN[prob.cat];
+
+  const T={ro:{back:'← Teste',correct:'✅ Corect! Bravo!',wrong:'❌ Răspuns greșit.',revMsg:'📖 Răspunsul era:',corAns:'Răspunsul corect:',hint:'💡 Vreau un indiciu',show:'🔍 Arată răspunsul',next:'Continuă →',finish:'🏁 Vezi rezultatele',reset:'Resetează testul',rconf:'Resetezi testul? Tot progresul va fi șters.'},
+    en:{back:'← Tests',correct:'✅ Correct! Well done!',wrong:'❌ Wrong answer.',revMsg:'📖 The answer was:',corAns:'Correct answer:',hint:'💡 Give me a hint',show:'🔍 Show the answer',next:'Continue →',finish:'🏁 See results',reset:'Reset test',rconf:'Reset the test? All progress will be erased.'}}[lang];
+
+  const fbBg=qst.revealed?'#fef3c7':qst.correct?'#d1fae5':'#fee2e2';
+  const fbColor=qst.revealed?'#92400e':qst.correct?'#065f46':'#991b1b';
+  const fbIcon=qst.revealed?'📖':qst.correct?'✅':'❌';
+  const fbMsg=qst.revealed?`${T.revMsg} ${prob.ans}${unit?' '+unit:''}`:qst.correct?T.correct:`${T.wrong} ${T.corAns} ${prob.ans}${unit?' '+unit:''}`;
+
+  return h(React.Fragment,null,
+    h('div',{className:'screen'},
+      h('div',{className:'test-header'},
+        h('button',{className:'back-btn',onClick:goHome},T.back),
+        h('div',{className:'progress-bar-wrap'},h('div',{className:'progress-bar-fill',style:{width:`${(progress/20)*100}%`}})),
+        h('div',{className:'q-counter'},`${progress}/20`),
+        h('button',{className:'icon-btn',onClick:restart,title:T.reset},'↻')),
+      h('div',{className:'question-card'},
+        h('div',{className:'q-category-tag'},h('span',null,CAT_ICONS[prob.cat]),h('span',null,catLbl)),
+        h('div',{className:'q-text'},text),
+        prob.at==='mc'
+          ?h(MultiChoice,{prob,qst,onAnswer,lang})
+          :h(NumInput,{prob,qst,onAnswer,lang})),
+      done&&h('div',{className:'feedback',style:{background:fbBg,color:fbColor}},
+        h('span',{className:'feedback-icon'},fbIcon),h('span',null,fbMsg)),
+      !done&&h('div',{className:'hint-area'},
+        qst.hintShown
+          ?h(React.Fragment,null,
+            h('div',{className:'hint-text'},hint),
+            h('button',{className:'reveal-btn',onClick:()=>reveal(tid,qi)},T.show))
+          :h('button',{className:'hint-btn',onClick:()=>showHint(tid,qi)},T.hint)),
+      done&&h('button',{className:'next-btn',onClick:onNext},isLast?T.finish:T.next),
+      h('div',{style:{height:24}})),
+    showRes&&h(Results,{tid,onClose:closeRes,onRestart:restart,lang}));
+}
+
+function StatsScreen(){
+  const{s}=useStore();const lang=s.lang;
+  const problems=getProblems();
+  const completed=Object.entries(s.tp).filter(([,tp])=>tp.status==='completed');
+  const T={ro:{title:'📊 Statistici',done:'Teste\nfinalizate',corr:'Total\ncorectepersonal',avg:'Scor\nmediu',byCat:'Performanță pe categorii',none:'Nicio statistică disponibilă.',noneSub:'Completează teste pentru a vedea progresul!',rev:'răspunsuri văzute',hints:'indicii folosite'},
+    en:{title:'📊 Statistics',done:'Tests\ncompleted',corr:'Total\ncorrect',avg:'Average\nscore',byCat:'Performance by category',none:'No statistics yet.',noneSub:'Complete some tests to see progress!',rev:'answers shown',hints:'hints used'}}[lang];
+
+  if(completed.length===0)return h('div',{className:'screen'},
+    h('div',{className:'stats-title'},T.title),
+    h('div',{className:'empty-state'},h('span',{className:'empty-icon'},'📈'),h('div',{style:{fontWeight:700,fontSize:'1.1rem'}},T.none),h('div',{style:{marginTop:8,fontSize:'.9rem'}},T.noneSub)));
+
+  let totOk=0,totAns=0,totRev=0,totHint=0;
+  completed.forEach(([,tp])=>tp.questions.forEach(q=>{
+    if(q.answered||q.revealed)totAns++;
+    if(q.correct)totOk++;
+    if(q.revealed)totRev++;
+    if(q.hintShown)totHint++;
+  }));
+  const avg=totAns>0?Math.round((totOk/totAns)*100):0;
+
+  const cats=['addition','subtraction','multiplication','division','fractions','geometry','time','money'];
+  const catSt={};cats.forEach(c=>{catSt[c]={ok:0,tot:0}});
+  completed.forEach(([tid,tp])=>{
+    const ti=parseInt(tid);
+    tp.questions.forEach((q,qi)=>{
+      if(!q.answered&&!q.revealed)return;
+      const p=problems.find(x=>x.ti===ti&&x.qi===qi);if(!p)return;
+      catSt[p.cat].tot++;if(q.correct)catSt[p.cat].ok++;
+    });
+  });
+
+  return h('div',{className:'screen'},
+    h('div',{className:'stats-title'},T.title),
+    h('div',{className:'stats-summary'},
+      h('div',{className:'stat-card'},h('div',{className:'stat-card-val'},completed.length),h('div',{className:'stat-card-label'},T.done.replace('\n',' '))),
+      h('div',{className:'stat-card'},h('div',{className:'stat-card-val'},totOk),h('div',{className:'stat-card-label'},T.corr.replace('personal','').replace('\n',' '))),
+      h('div',{className:'stat-card'},h('div',{className:'stat-card-val'},`${avg}%`),h('div',{className:'stat-card-label'},T.avg.replace('\n',' ')))),
+    (totHint>0||totRev>0)&&h('div',{className:'hint-extra'},
+      totHint>0&&h('div',{className:'hint-extra-card',style:{background:'#fff7ed',border:'1.5px solid #fed7aa'}},
+        h('div',{style:{fontSize:'1.6rem',fontWeight:900,color:'#c2410c'}},totHint),
+        h('div',{style:{fontSize:'.75rem',fontWeight:700,color:'#c2410c'}},T.hints)),
+      totRev>0&&h('div',{className:'hint-extra-card',style:{background:'#fef9c3',border:'1.5px solid #fde047'}},
+        h('div',{style:{fontSize:'1.6rem',fontWeight:900,color:'#854d0e'}},totRev),
+        h('div',{style:{fontSize:'.75rem',fontWeight:700,color:'#854d0e'}},T.rev))),
+    h('div',{className:'s-section'},T.byCat),
+    ...cats.map(cat=>{
+      const{ok,tot}=catSt[cat];if(!tot)return null;
+      const pct=Math.round((ok/tot)*100);
+      const bc=pct>=80?'#10b981':pct>=60?'#6366f1':pct>=40?'#f59e0b':'#ef4444';
+      return h('div',{className:'cat-row',key:cat},
+        h('span',{className:'cat-icon'},CAT_ICONS[cat]),
+        h('span',{className:'cat-name'},lang==='ro'?CAT_RO[cat]:CAT_EN[cat]),
+        h('div',{className:'cat-bar-bg'},h('div',{className:'cat-bar-fill',style:{width:`${pct}%`,background:bc}})),
+        h('span',{className:'cat-score'},`${ok}/${tot}`));
+    }),
+    h('div',{style:{height:24}}));
+}
+
+function App(){
+  const{s,setLang,goHome,openStats}=useStore();
+  const{lang,view}=s;
+  const titles={ro:{home:'Matematica cu Matei',test:'Test',stats:'Statistici'},en:{home:'Maths with Matei',test:'Test',stats:'Statistics'}};
+  const tabs={ro:{tests:'Teste',stats:'Statistici'},en:{tests:'Tests',stats:'Statistics'}};
+
+  return h('div',{className:'app'},
+    h('div',{className:'header'},
+      h('h1',null,`🔢 ${titles[lang][view]}`),
+      h('button',{className:'lang-btn',onClick:()=>setLang(lang==='ro'?'en':'ro')},
+        lang==='ro'?'🇬🇧 English':'🇷🇴 Română')),
+    view==='home'&&h(HomeScreen,null),
+    view==='test'&&h(TestScreen,null),
+    view==='stats'&&h(StatsScreen,null),
+    view!=='test'&&h('div',{className:'tab-bar'},
+      h('button',{className:`tab-btn${view==='home'?' active':''}`,onClick:goHome},h('span',{className:'tab-icon'},'📚'),tabs[lang].tests),
+      h('button',{className:`tab-btn${view==='stats'?' active':''}`,onClick:openStats},h('span',{className:'tab-icon'},'📊'),tabs[lang].stats)));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.StrictMode,null,h(App,null)));
+</script>
+</body>
+</html>
